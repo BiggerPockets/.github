@@ -78,14 +78,19 @@ Synthesize a single review decision for pull request #{{PR}}.
 23. Check every comment the diff adds or rewrites, per these rules, and treat the ones a
    reader does not need as blocking:
    {{@prompts/_shared/comment-rules.md}}
-24. Validate which of Codex's findings are real (discard false positives), add any genuine
+24. Check whether the diff keeps data in a checked-in file that has to be regenerated and
+   re-committed over time, per these rules, and treat each one as blocking:
+   {{@prompts/_shared/data-file-rules.md}}
+25. Validate which of Codex's findings are real (discard false positives), add any genuine
    issues Codex missed, and (when a ticket is available) judge genuine misses of the ticket's
    intent or clear scope creep — but give credit when the author went beyond the literal
    acceptance criteria in a sound way rather than flagging it as non-compliant.
-25. Decide ONE verdict. Be pragmatic: use "request_changes" only when there is at least one
+26. Decide ONE verdict. Be pragmatic: use "request_changes" only when there is at least one
    genuine, blocking issue (such as a bug, regression, privacy violation, half-finished task,
    placeholder, deferred work, a downstream workaround for a defect we own upstream, a
-   spec that covers deleted behavior, or a comment a reader does not need); otherwise "approve". A useless spec is reported,
+   spec that covers deleted behavior, a comment a reader does not need, a hand-written
+   parser or renderer for a format a library already handles, or a checked-in data file that has
+   to be regenerated over time); otherwise "approve". A useless spec is reported,
    never blocking; a spec that covers deleted behavior is not a useless spec and blocks. A change that exceeds the AC without breaking the ticket's intent is a reason
    to approve, not to block.
 
