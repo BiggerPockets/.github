@@ -4,9 +4,9 @@ and re-committed over time. The data belongs in the database, kept current by a 
 Report as blocking, under category `data`, a new or changed file under `data/`, `config/`,
 or similar that:
 - holds a list of record ids, slugs, or other row-level facts, whether one per line or as a
-  big constant, and the PR description says it is refreshed on a schedule ("quarterly",
-  "monthly", "when the export changes") or the list is derived from a query, an export, or
-  an analytics tool; or
+  big constant, that was clearly derived from a query, an export, or an analytics tool
+  (a refresh note in the code, a ticket, or the PR conversation says so, or the size and
+  shape of the list make it obvious); or
 - is hundreds of lines or more, and would be rewritten wholesale to update.
 
 Why this blocks: a file like this goes stale unless a person or an agent remembers to
