@@ -27,3 +27,16 @@ correctness bug waiting to happen (encoded characters, userinfo, ports, subdomai
 internationalized hosts, and trailing-slash or case differences all defeat it), and for
 host or origin checks it is a security problem, since a regexp that isn't anchored to a
 parsed host can be satisfied by an attacker-controlled domain.
+
+The same holds for code that is not a regexp. Request changes when the diff writes its own
+parser, renderer, or formatter for a standard format — line-by-line splitting, a loop that
+tracks state across lines, string slicing, or a helper that wraps tags around text — when a
+library for it already exists. Markdown is the usual case: copy kept as `.md` renders
+through the Markdown library the app already depends on (check the Gemfile and
+package.json; for Rails that is Commonmarker or whatever `ApplicationHelper#markdown`
+uses), not through code that reads the file with `File.readlines` and builds paragraphs,
+headings, or links by hand. A file is named for its format, so a Markdown file is `.md`, not
+`.txt`. The same goes for CSV, YAML, JSON, iCal, and anything else with a maintained
+library. Name the library and the call that replaces the hand-written code. When the
+library's output needs a tweak, tweak the options or escape the input; a hand-written
+replacement is the finding.
