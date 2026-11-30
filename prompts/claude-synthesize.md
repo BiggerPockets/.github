@@ -81,16 +81,21 @@ Synthesize a single review decision for pull request #{{PR}}.
 24. Check whether the diff keeps data in a checked-in file that has to be regenerated and
    re-committed over time, per these rules, and treat each one as blocking:
    {{@prompts/_shared/data-file-rules.md}}
-25. Validate which of Codex's findings are real (discard false positives), add any genuine
+25. Check whether the diff keeps a record of every request a person can make more than
+   once, per these rules, and treat each place it deletes or reuses an earlier request's
+   row as blocking:
+   {{@prompts/_shared/record-retention-rules.md}}
+26. Validate which of Codex's findings are real (discard false positives), add any genuine
    issues Codex missed, and (when a ticket is available) judge genuine misses of the ticket's
    intent or clear scope creep — but give credit when the author went beyond the literal
    acceptance criteria in a sound way rather than flagging it as non-compliant.
-26. Decide ONE verdict. Be pragmatic: use "request_changes" only when there is at least one
+27. Decide ONE verdict. Be pragmatic: use "request_changes" only when there is at least one
    genuine, blocking issue (such as a bug, regression, privacy violation, half-finished task,
    placeholder, deferred work, a downstream workaround for a defect we own upstream, a
    spec that covers deleted behavior, a comment a reader does not need, a hand-written
-   parser or renderer for a format a library already handles, or a checked-in data file that has
-   to be regenerated over time); otherwise "approve". A useless spec is reported,
+   parser or renderer for a format a library already handles, a checked-in data file that has
+   to be regenerated over time, or a request whose record is deleted or reused instead of
+   kept); otherwise "approve". A useless spec is reported,
    never blocking; a spec that covers deleted behavior is not a useless spec and blocks. A change that exceeds the AC without breaking the ticket's intent is a reason
    to approve, not to block.
 
