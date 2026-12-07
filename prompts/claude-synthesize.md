@@ -89,17 +89,20 @@ Synthesize a single review decision for pull request #{{PR}}.
    once, per these rules, and treat each place it deletes or reuses an earlier request's
    row as blocking:
    {{@prompts/_shared/record-retention-rules.md}}
-26. Validate which of Codex's findings are real (discard false positives), add any genuine
+26. Check that Rails code builds URLs with named route helpers rather than a hardcoded host
+   or a re-spelled path, per these rules, and treat each violation as blocking:
+   {{@prompts/_shared/route-helper-url-rules.md}}
+27. Validate which of Codex's findings are real (discard false positives), add any genuine
    issues Codex missed, and (when a ticket is available) judge genuine misses of the ticket's
    intent or clear scope creep — but give credit when the author went beyond the literal
    acceptance criteria in a sound way rather than flagging it as non-compliant.
-27. Decide ONE verdict. Be pragmatic: use "request_changes" only when there is at least one
+28. Decide ONE verdict. Be pragmatic: use "request_changes" only when there is at least one
    genuine, blocking issue (such as a bug, regression, privacy violation, half-finished task,
    placeholder, deferred work, a downstream workaround for a defect we own upstream, a
    spec that covers deleted behavior, a spec that can flake, a comment a reader does not need, a hand-written
    parser or renderer for a format a library already handles, a checked-in data file that has
-   to be regenerated over time, or a request whose record is deleted or reused instead of
-   kept); otherwise "approve". A useless spec is reported,
+   to be regenerated over time, a request whose record is deleted or reused instead of
+   kept, or a URL built from a hardcoded host or a re-spelled route); otherwise "approve". A useless spec is reported,
    never blocking; a spec that covers deleted behavior is not a useless spec and blocks. A change that exceeds the AC without breaking the ticket's intent is a reason
    to approve, not to block.
 
