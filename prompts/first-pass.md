@@ -55,6 +55,10 @@ verbatim and handed to a second reviewer, so do not add conversational preamble.
    Then check whether a spec the diff adds or keeps covers behavior the diff deletes, per
    these rules, and report each one as blocking:
    {{@prompts/_shared/deleted-behavior-spec-rules.md}}
+   Then check whether a spec the diff adds or changes can pass or fail on timing, ids,
+   random data, the clock, row order or other examples, per these rules, and report each
+   one as blocking:
+   {{@prompts/_shared/spec-flake-rules.md}}
 16. Check whether new feature-flag exposure tracking reinvents the existing shared mechanism,
    per these rules:
    {{@prompts/_shared/analytics-tracking-rules.md}}
@@ -81,7 +85,7 @@ verbatim and handed to a second reviewer, so do not add conversational preamble.
    {{@prompts/_shared/record-retention-rules.md}}
 25. Report concrete issues — bugs, regressions, security problems, member-privacy
    violations, incomplete tasks/half-measures/placeholders/deferred work, downstream
-   workarounds for a defect we own upstream, specs that cover deleted behavior, specs that cannot fail usefully, comments a reader does not need, checked-in data files that need regular regeneration, requests that delete or reuse an earlier request's record, and genuine misses of the ticket's intent or clear scope creep — each with
+   workarounds for a defect we own upstream, specs that cover deleted behavior, specs that can flake, specs that cannot fail usefully, comments a reader does not need, checked-in data files that need regular regeneration, requests that delete or reuse an earlier request's record, and genuine misses of the ticket's intent or clear scope creep — each with
    a file/line reference and a brief rationale. Do not list "doesn't match acceptance criteria" as an issue by itself; only
    raise it when the deviation harms the intent. If nothing is blocking, say so briefly.
 26. End the report with every finding listed again as one fenced `findings` block of JSON, in

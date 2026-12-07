@@ -61,6 +61,10 @@ Synthesize a single review decision for pull request #{{PR}}.
    Then check whether a spec the diff adds or keeps covers behavior the diff deletes, per
    these rules, and report each one as blocking:
    {{@prompts/_shared/deleted-behavior-spec-rules.md}}
+   Then check whether a spec the diff adds or changes can pass or fail on timing, ids,
+   random data, the clock, row order or other examples, per these rules, and treat each
+   one as blocking:
+   {{@prompts/_shared/spec-flake-rules.md}}
 17. Check whether new feature-flag exposure tracking reinvents the existing shared mechanism,
    per these rules:
    {{@prompts/_shared/analytics-tracking-rules.md}}
@@ -92,7 +96,7 @@ Synthesize a single review decision for pull request #{{PR}}.
 27. Decide ONE verdict. Be pragmatic: use "request_changes" only when there is at least one
    genuine, blocking issue (such as a bug, regression, privacy violation, half-finished task,
    placeholder, deferred work, a downstream workaround for a defect we own upstream, a
-   spec that covers deleted behavior, a comment a reader does not need, a hand-written
+   spec that covers deleted behavior, a spec that can flake, a comment a reader does not need, a hand-written
    parser or renderer for a format a library already handles, a checked-in data file that has
    to be regenerated over time, or a request whose record is deleted or reused instead of
    kept); otherwise "approve". A useless spec is reported,
