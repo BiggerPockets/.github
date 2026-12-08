@@ -86,12 +86,15 @@ verbatim and handed to a second reviewer, so do not add conversational preamble.
 25. Check that Rails code builds URLs with named route helpers rather than a hardcoded host
    or a re-spelled path, per these rules, and report each violation as blocking:
    {{@prompts/_shared/route-helper-url-rules.md}}
-26. Report concrete issues — bugs, regressions, security problems, member-privacy
+26. Check that error messages follow the frontend-owned-copy rule, per these rules, and report each
+   violation as blocking:
+   {{@prompts/_shared/error-message-rules.md}}
+27. Report concrete issues — bugs, regressions, security problems, member-privacy
    violations, incomplete tasks/half-measures/placeholders/deferred work, downstream
-   workarounds for a defect we own upstream, specs that cover deleted behavior, specs that can flake, specs that cannot fail usefully, comments a reader does not need, checked-in data files that need regular regeneration, requests that delete or reuse an earlier request's record, URLs built from a hardcoded host or a re-spelled route, and genuine misses of the ticket's intent or clear scope creep — each with
+   workarounds for a defect we own upstream, specs that cover deleted behavior, specs that can flake, specs that cannot fail usefully, comments a reader does not need, checked-in data files that need regular regeneration, requests that delete or reuse an earlier request's record, URLs built from a hardcoded host or a re-spelled route, member-facing error copy written outside the frontend, and genuine misses of the ticket's intent or clear scope creep — each with
    a file/line reference and a brief rationale. Do not list "doesn't match acceptance criteria" as an issue by itself; only
    raise it when the deviation harms the intent. If nothing is blocking, say so briefly.
-27. End the report with every finding listed again as one fenced `findings` block of JSON, in
+28. End the report with every finding listed again as one fenced `findings` block of JSON, in
    the same order as the prose. It is read by machine, so it must parse and hold exactly the
    findings above:
 
@@ -108,7 +111,7 @@ verbatim and handed to a second reviewer, so do not add conversational preamble.
      - `completeness` (step 3), `privacy` (4), `email` (5), `data` (6), `performance`
        (7 and 8), `parsing` (9), `navigation` (10), `compatibility` (11), `configuration`
        (12), `routing` (13), `interface` (14), `tests` (15),
-       `analytics` (16), `correctness` (17), `data` (18), `intent` (19), `data` (21), `maintainability` (22), `data` (23), `data` (24), `routing` (25).
+       `analytics` (16), `correctness` (17), `data` (18), `intent` (19), `data` (21), `maintainability` (22), `data` (23), `data` (24), `routing` (25), `error-copy` (26).
      - Otherwise `correctness` for a wrong result, crash or regression; `security` for a
        vulnerability; `intent` for a miss of the ticket's intent or scope creep;
        `maintainability` for code that works but will mislead or trap the next change.
