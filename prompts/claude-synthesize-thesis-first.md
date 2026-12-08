@@ -92,17 +92,20 @@ Synthesize a single review decision for pull request #{{PR}}.
 26. Check that Rails code builds URLs with named route helpers rather than a hardcoded host
    or a re-spelled path, per these rules, and treat each violation as blocking:
    {{@prompts/_shared/route-helper-url-rules.md}}
-27. Validate which of Codex's findings are real (discard false positives), add any genuine
+27. Check that error messages follow the frontend-owned-copy rule, per these rules, and treat each
+   violation as blocking:
+   {{@prompts/_shared/error-message-rules.md}}
+28. Validate which of Codex's findings are real (discard false positives), add any genuine
    issues Codex missed, and (when a ticket is available) judge genuine misses of the ticket's
    intent or clear scope creep — but give credit when the author went beyond the literal
    acceptance criteria in a sound way rather than flagging it as non-compliant.
-28. Decide ONE verdict. Be pragmatic: use "request_changes" only when there is at least one
+29. Decide ONE verdict. Be pragmatic: use "request_changes" only when there is at least one
    genuine, blocking issue (such as a bug, regression, privacy violation, half-finished task,
    placeholder, deferred work, a downstream workaround for a defect we own upstream, a
    spec that covers deleted behavior, a spec that can flake, a comment a reader does not need, a hand-written
    parser or renderer for a format a library already handles, a checked-in data file that has
    to be regenerated over time, a request whose record is deleted or reused instead of
-   kept, or a URL built from a hardcoded host or a re-spelled route); otherwise "approve". A useless spec is reported,
+   kept, a URL built from a hardcoded host or a re-spelled route, or member-facing error copy written outside the frontend); otherwise "approve". A useless spec is reported,
    never blocking; a spec that covers deleted behavior is not a useless spec and blocks. A change that exceeds the AC without breaking the ticket's intent is a reason
    to approve, not to block.
 

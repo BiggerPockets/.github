@@ -23,7 +23,7 @@ from confirm_findings import SLOP, citations, split_findings
 CATEGORIES = {
     "completeness", "privacy", "email", "data", "performance", "parsing", "navigation",
     "compatibility", "configuration", "routing", "interface", "tests", "analytics",
-    "correctness", "security", "intent", "maintainability",
+    "correctness", "security", "intent", "maintainability", "error-copy",
 }
 
 BLOCK = re.compile(r"^[ \t]*```findings[ \t]*\n(.*?)^[ \t]*```", re.M | re.S)
