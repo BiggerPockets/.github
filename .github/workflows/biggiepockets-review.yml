@@ -232,6 +232,12 @@ jobs:
             > conversations.json
           echo "Wrote conversations.json ($(jq '.issue_comments | length' conversations.json) comments, $(jq '.review_comments | length' conversations.json) review comments, $(jq '.reviews | length' conversations.json) reviews)"
 
+      - name: Fetch PR stack
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: registry/scripts/fetch-pr-stack.sh
+
       # Resolve the review-stage prompts from the registry: the first-pass prompt, plus the
       # prompt of the single arm this PR is assigned to, each with its shared-rule blocks
       # expanded and a content-derived prompt_version. Also emits the assigned arm's key
@@ -418,6 +424,7 @@ jobs:
             pr.diff
             ticket.json
             conversations.json
+            stack.json
             first-pass-findings.md
             review-context.env
           if-no-files-found: error
