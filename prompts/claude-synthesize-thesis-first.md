@@ -43,6 +43,9 @@ Synthesize a single review decision for pull request #{{PR}}.
 11. Check that in-app navigational links use React Router's Link rather than a raw `<a>`
    tag, per these rules:
    {{@prompts/_shared/navigation-rules.md}}
+   Then check that each navigation the diff adds or changes lands on the right page, built,
+   and at its top, per these rules, and treat each violation as blocking:
+   {{@prompts/_shared/navigation-destination-rules.md}}
 12. Check whether the diff renames, moves, or deletes a name that is persisted outside
    the codebase and read back after deploy, per these rules:
    {{@prompts/_shared/rename-compatibility-rules.md}}
@@ -105,7 +108,7 @@ Synthesize a single review decision for pull request #{{PR}}.
    spec that covers deleted behavior, a spec that can flake, a comment a reader does not need, a hand-written
    parser or renderer for a format a library already handles, a checked-in data file that has
    to be regenerated over time, a request whose record is deleted or reused instead of
-   kept, a URL built from a hardcoded host or a re-spelled route, or member-facing error copy written outside the frontend); otherwise "approve". A useless spec is reported,
+   kept, a URL built from a hardcoded host or a re-spelled route, a navigation that keeps the previous page's scroll position or goes to a wrong or unbuilt destination, or member-facing error copy written outside the frontend); otherwise "approve". A useless spec is reported,
    never blocking; a spec that covers deleted behavior is not a useless spec and blocks. A change that exceeds the AC without breaking the ticket's intent is a reason
    to approve, not to block.
 

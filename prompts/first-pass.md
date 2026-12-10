@@ -37,6 +37,9 @@ verbatim and handed to a second reviewer, so do not add conversational preamble.
 10. Check that in-app navigational links use React Router's Link rather than a raw `<a>`
    tag, per these rules:
    {{@prompts/_shared/navigation-rules.md}}
+   Then check that each navigation the diff adds or changes lands on the right page, built,
+   and at its top, per these rules, and report each violation as blocking:
+   {{@prompts/_shared/navigation-destination-rules.md}}
 11. Check whether the diff renames, moves, or deletes a name that is persisted outside
    the codebase and read back after deploy, per these rules:
    {{@prompts/_shared/rename-compatibility-rules.md}}
@@ -91,7 +94,7 @@ verbatim and handed to a second reviewer, so do not add conversational preamble.
    {{@prompts/_shared/error-message-rules.md}}
 27. Report concrete issues — bugs, regressions, security problems, member-privacy
    violations, incomplete tasks/half-measures/placeholders/deferred work, downstream
-   workarounds for a defect we own upstream, specs that cover deleted behavior, specs that can flake, specs that cannot fail usefully, comments a reader does not need, checked-in data files that need regular regeneration, requests that delete or reuse an earlier request's record, URLs built from a hardcoded host or a re-spelled route, member-facing error copy written outside the frontend, and genuine misses of the ticket's intent or clear scope creep — each with
+   workarounds for a defect we own upstream, specs that cover deleted behavior, specs that can flake, specs that cannot fail usefully, comments a reader does not need, checked-in data files that need regular regeneration, requests that delete or reuse an earlier request's record, URLs built from a hardcoded host or a re-spelled route, navigations that keep the previous page's scroll position or go to a wrong or unbuilt destination, member-facing error copy written outside the frontend, and genuine misses of the ticket's intent or clear scope creep — each with
    a file/line reference and a brief rationale. Do not list "doesn't match acceptance criteria" as an issue by itself; only
    raise it when the deviation harms the intent. If nothing is blocking, say so briefly.
 28. End the report with every finding listed again as one fenced `findings` block of JSON, in
