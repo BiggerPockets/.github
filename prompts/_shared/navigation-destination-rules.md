@@ -24,6 +24,7 @@ An unbuilt destination is not a finding when the work is already accounted for: 
 ticket.json, conversations.json and stack.json (the PR's description, and the title and
 description of each open PR stacked below and above it). If the ticket, the PR description,
 the discussion or another PR in the stack says the destination is built separately or is
-intentionally left for later, do not report it. If stack.json is absent, judge from the
-ticket and discussion alone. Give every finding the file/line of the navigation, the
+intentionally left for later, do not report it. If stack.json is absent or its `available`
+is false, the PR description and stack could not be read: judge from the ticket and
+discussion alone, and do not treat the missing stack as evidence that nothing mentions it. Give every finding the file/line of the navigation, the
 destination it reaches, and the destination it should reach or the reset it needs.
