@@ -95,12 +95,15 @@ verbatim and handed to a second reviewer, so do not add conversational preamble.
 27. Check whether the diff records who may do something outside the app's existing role
    system, per these rules, and report each parallel access control as blocking:
    {{@prompts/_shared/access-control-rules.md}}
-28. Report concrete issues — bugs, regressions, security problems, member-privacy
+28. Check that a change to which pages are indexed keeps the sitemap in step, per these
+   rules, and report each mismatch as blocking:
+   {{@prompts/_shared/indexability-rules.md}}
+29. Report concrete issues — bugs, regressions, security problems, member-privacy
    violations, incomplete tasks/half-measures/placeholders/deferred work, downstream
-   workarounds for a defect we own upstream, specs that cover deleted behavior, specs that can flake, specs that cannot fail usefully, comments a reader does not need, checked-in data files that need regular regeneration, requests that delete or reuse an earlier request's record, URLs built from a hardcoded host or a re-spelled route, navigations that keep the previous page's scroll position or go to a wrong or unbuilt destination, member-facing error copy written outside the frontend, access controls kept outside the existing role system, and genuine misses of the ticket's intent or clear scope creep — each with
+   workarounds for a defect we own upstream, specs that cover deleted behavior, specs that can flake, specs that cannot fail usefully, comments a reader does not need, checked-in data files that need regular regeneration, requests that delete or reuse an earlier request's record, URLs built from a hardcoded host or a re-spelled route, navigations that keep the previous page's scroll position or go to a wrong or unbuilt destination, member-facing error copy written outside the frontend, access controls kept outside the existing role system, sitemaps that list pages the diff marks noindex or leave out pages it makes indexable, and genuine misses of the ticket's intent or clear scope creep — each with
    a file/line reference and a brief rationale. Do not list "doesn't match acceptance criteria" as an issue by itself; only
    raise it when the deviation harms the intent. If nothing is blocking, say so briefly.
-29. End the report with every finding listed again as one fenced `findings` block of JSON, in
+30. End the report with every finding listed again as one fenced `findings` block of JSON, in
    the same order as the prose. It is read by machine, so it must parse and hold exactly the
    findings above:
 
@@ -117,7 +120,7 @@ verbatim and handed to a second reviewer, so do not add conversational preamble.
      - `completeness` (step 3), `privacy` (4), `email` (5), `data` (6), `performance`
        (7 and 8), `parsing` (9), `navigation` (10), `compatibility` (11), `configuration`
        (12), `routing` (13), `interface` (14), `tests` (15),
-       `analytics` (16), `correctness` (17), `data` (18), `intent` (19), `data` (21), `maintainability` (22), `data` (23), `data` (24), `routing` (25), `error-copy` (26), `security` (27).
+       `analytics` (16), `correctness` (17), `data` (18), `intent` (19), `data` (21), `maintainability` (22), `data` (23), `data` (24), `routing` (25), `error-copy` (26), `security` (27), `routing` (28).
      - Otherwise `correctness` for a wrong result, crash or regression; `security` for a
        vulnerability; `intent` for a miss of the ticket's intent or scope creep;
        `maintainability` for code that works but will mislead or trap the next change.
