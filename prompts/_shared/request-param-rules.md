@@ -12,8 +12,11 @@ used and report as blocking, under category `correctness`, when the diff:
 - reaches through it without checking each level (`params[:filter][:location]`,
   `params.dig(:a, :b)`, `params.require(:a).permit(...)`, `params.require(:a).require(:b)`),
   which raises when the outer value is a string or an array;
-- hands it unchecked to a query (`find_by(slug: params[:slug])`, `where`), a URL helper, the
-  session, or a model, service or job that treats it as a string;
+- hands it, unchecked, to code that needs one value: `find_by(slug: params[:slug])` raises
+  on a hash, a URL helper raises on unpermitted parameters, the session store cannot
+  serialize them, and a model, service or job that calls string methods on it raises. A
+  filter meant to take a list (`where(id: ids)`) is fine when the list is read as an array
+  of single values, as `params.permit(ids: [])` does;
 - parses it with a call that raises on bad input (`Integer(...)`, `Float(...)`,
   `Date.parse`, `Time.zone.parse`, `JSON.parse`, `URI.parse`) and does not handle that;
 - passes a number from it to `page`, `per_page`, `limit` or `offset` with no upper and lower
