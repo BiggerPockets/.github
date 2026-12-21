@@ -36,9 +36,10 @@ allowlist with a default for a sort or a type name. Ask for
 a spec that sends the malformed value and expects the 4xx.
 
 Do not report:
-- the shape of a value already read through `params.expect`, a scalar `permit` filter, or
-  the app's strict helper. Its absence is still a finding when the code calls a method on
-  it;
+- an array or a hash arriving where the value was read through `params.expect`, a scalar
+  `permit` filter, or the app's strict helper, since those refuse both. Two cases stay
+  findings: the value is absent and the code calls a method on it, or a JSON body can
+  supply a number or boolean and the code calls a string method without `to_s`;
 - a path segment used as a string, since the router only ever supplies a string there;
 - a deliberate fallback, such as an unknown sort that selects the default order or a page
   below 1 that shows the first page;
