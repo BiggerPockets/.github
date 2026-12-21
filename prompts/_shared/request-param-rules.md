@@ -25,17 +25,20 @@ used and report as blocking, under category `correctness`, when the diff:
   a hash lookup) without an allowlist;
 - calls a method on a required value without checking it is there.
 
-The fix to name: read a required value with `params.expect(:id)` or
-`params.expect(user: [:name])`, which answer 400 for a missing or wrongly shaped value.
-For an optional one, check the shape before using it and answer 400, through the helper the
-app already has for strict parameter reads when it has one. Grep the controller concerns
-before asking for a new check. Use `Integer(value, 10, exception: false)` for numbers, a
-clamp for paging values, and an allowlist with a default for a sort or a type name. Ask for
+The fix to name: read a required value with `params.expect(:id)`, which answers 400 when
+it is missing or the wrong shape. `params.expect(user: [:name])` does the same for the
+object but not for each key inside it, so a key the code then calls a method on still needs
+a presence check. For an optional value, check the shape before using it and answer 400,
+through the helper the app already has for strict parameter reads when it has one. Grep the
+controller concerns before asking for a new check. Use
+`Integer(value.to_s, 10, exception: false)` for numbers, a clamp for paging values, and an
+allowlist with a default for a sort or a type name. Ask for
 a spec that sends the malformed value and expects the 4xx.
 
 Do not report:
-- a value already read through `params.expect`, a scalar `permit` filter, or the app's
-  strict helper;
+- the shape of a value already read through `params.expect`, a scalar `permit` filter, or
+  the app's strict helper. Its absence is still a finding when the code calls a method on
+  it;
 - a path segment used as a string, since the router only ever supplies a string there;
 - a deliberate fallback, such as an unknown sort that selects the default order or a page
   below 1 that shows the first page;
