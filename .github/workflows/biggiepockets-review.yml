@@ -849,7 +849,12 @@ jobs:
           [ -n "$stage2_provider_tags" ] || stage2_provider_tags='[]'
           attribution_metrics=$(printf '%s' "$attribution" | jq -c '.metrics // {}')
 
-          spans=$(jq -n \
+          # Linux caps a single argument at 128 KB and the spans carry both prompt
+          # templates, so the spans and the payload travel as files.
+          spans_file="$RUNNER_TEMP/llm-obs-spans.json"
+          payload_file="$RUNNER_TEMP/llm-obs-payload.json"
+
+          jq -n \
             --arg trace_id "$trace_id" \
             --arg root_span_id "$root_span_id" \
             --arg first_pass_span_id "$first_pass_span_id" \
@@ -939,9 +944,9 @@ jobs:
                   output: {messages: [{role: "assistant", content: $summary_excerpt}]}
                 }
               }
-            ]')
+            ]' > "$spans_file"
 
-          payload=$(jq -n \
+          jq -n \
             --arg ml_app "$ml_app" \
             --arg repo "$GITHUB_REPOSITORY" \
             --arg pr "$PR" \
@@ -962,7 +967,7 @@ jobs:
             --argjson first_pass_findings_lines "$first_pass_findings_lines" \
             --arg stage2_provider "$stage2_provider" \
             --argjson stage2_provider_tags "$stage2_provider_tags" \
-            --argjson spans "$spans" \
+            --slurpfile spans "$spans_file" \
             '{
               data: {
                 type: "span",
@@ -997,16 +1002,16 @@ jobs:
                   # touched, so a run that was rerouted mid-review is visible as such.
                   + ["stage2_provider:\($stage2_provider)"]
                   + $stage2_provider_tags),
-                  spans: $spans
+                  spans: $spans[0]
                 }
               }
-            }')
+            }' > "$payload_file"
 
           http_code=$(curl -sS -o /tmp/dd_response.json -w '%{http_code}' \
             -X POST "https://api.${dd_site}/api/intake/llm-obs/v1/trace/spans" \
             -H "Content-Type: application/json" \
             -H "DD-API-KEY: $DD_API_KEY" \
-            -d "$payload") || http_code="000"
+            --data-binary "@$payload_file") || http_code="000"
 
           if [ "$http_code" -ge 300 ] 2>/dev/null || [ "$http_code" = "000" ]; then
             echo "::warning::Datadog LLM Obs submission failed (HTTP $http_code): $(cat /tmp/dd_response.json 2>/dev/null)"
