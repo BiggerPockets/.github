@@ -73,6 +73,11 @@
           "reasoning": true
         },
         {
+          "id": "anthropic/claude-sonnet-5.6",
+          "name": "Claude Sonnet 5.6",
+          "reasoning": true
+        },
+        {
           "id": "anthropic/claude-sonnet-5.5",
           "name": "Claude Sonnet 5.5",
           "reasoning": true
