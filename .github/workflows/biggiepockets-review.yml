@@ -611,31 +611,6 @@ jobs:
         if: always()
         run: echo "SYNTHESIS_END_NS=$(date +%s%N)" >> "$GITHUB_ENV"
 
-      # Which OpenRouter endpoint actually served this review, measured rather than
-      # assumed. pi records `responseId` on every completed assistant turn, and on
-      # OpenRouter that is the generation id, so the ids are already in synthesis-output.jsonl
-      # with no change to pi. Each resolves through GET /api/v1/generation to the
-      # serving provider and its real latency, generation time and billed cost.
-      #
-      # Measuring instead of asserting is what lets routing keep its fallbacks: the run
-      # is free to move off a degrading endpoint, and this still names where the calls
-      # landed. It is also why this survives the 900s kill -- every turn that finished
-      # wrote its id before the kill, and those are the turns that describe the stall.
-      #
-      # Ids and per-call statistics only; no prompt or completion text is read.
-      - name: Attribute the run to OpenRouter endpoints
-        if: always()
-        continue-on-error: true
-        env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-        run: |
-          attribution=$(python3 registry/scripts/pi/openrouter.py attribute \
-            "${SYNTHESIS_OUTPUT_FILE:-$GITHUB_WORKSPACE/synthesis-output.jsonl}" \
-            --api-key "$OPENROUTER_API_KEY") || attribution=""
-          [ -n "$attribution" ] || attribution='{"primary":"","providers":[],"metrics":{}}'
-          echo "STAGE2_ATTRIBUTION=$attribution" >> "$GITHUB_ENV"
-          echo "Stage 2 served by: $(printf '%s' "$attribution" | jq -c '.calls_by_provider // {}')"
-
       # Submit the review under the arm this PR was assigned. The arm is not disclosed
       # in the comment: a reviewer who knows which prompt wrote a summary can't rate it
       # blind, and the whole point of the split is an unbiased read on the two prompts.
@@ -672,6 +647,20 @@ jobs:
 
           echo "VERDICT=$verdict" >> "$GITHUB_ENV"
 
+      # Measured per call, so routing keeps fallbacks; ids written before a 900s kill survive.
+      - name: Attribute the run to OpenRouter endpoints
+        if: always() && steps.synthesis.outcome != 'skipped'
+        continue-on-error: true
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          attribution=$(python3 registry/scripts/pi/openrouter.py attribute \
+            "${SYNTHESIS_OUTPUT_FILE:-$GITHUB_WORKSPACE/synthesis-output.jsonl}" \
+            --api-key "$OPENROUTER_API_KEY") || attribution=""
+          [ -n "$attribution" ] || attribution='{"primary":"","providers":[],"metrics":{}}'
+          echo "STAGE2_ATTRIBUTION=$attribution" >> "$GITHUB_ENV"
+          echo "Stage 2 served by: $(printf '%s' "$attribution" | jq -c '.calls_by_provider // {}')"
+
       # Reports ONE LLM OBS TRACE per review, tagged with the arm this PR was assigned,
       # and joined by a stable run_id (repo + pr + review attempt) so offline evals and
       # panel ratings line up per review. Never blocks/fails/delays the review itself.
@@ -684,7 +673,7 @@ jobs:
       # Compare arms by grouping on `arm` across pull requests (verdict rate, latency,
       # tokens).
       - name: Report review metrics to Datadog LLM Obs
-        if: always()
+        if: always() && steps.resolve.outcome == 'success'
         continue-on-error: true
         env:
           DD_API_KEY: ${{ secrets.DATADOG_API_KEY }}

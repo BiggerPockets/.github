@@ -76,12 +76,15 @@ MIN_CANDIDATES = 6
 # ones that describe a slow or killed run, so the tail is what gets resolved.
 MAX_LOOKUPS = 40
 
+ATTRIBUTION_DEADLINE_S = 60
+ATTRIBUTION_ATTEMPTS = 6
+
 # Billing is the opposite case: a total is only a total if no call is missing from it,
 # so every call is looked up. The lookups run concurrently under one deadline, which
 # bounds what a pass of a hundred-odd turns adds to reporting. A generation's record
 # can lag the response that produced it, so a missing one is retried before the total
 # is given up on.
-BILLING_WORKERS = 8
+LOOKUP_WORKERS = 8
 BILLING_DEADLINE_S = 120
 BILLING_ATTEMPTS = 4
 
@@ -291,9 +294,9 @@ def summarize(records):
     }
 
 
-def _lookup_until(generation_id, api_key, deadline):
+def _lookup_until(generation_id, api_key, deadline, attempts):
     """lookup(), retried with backoff while attempts and the deadline allow."""
-    for attempt in range(BILLING_ATTEMPTS):
+    for attempt in range(attempts):
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             return None
@@ -301,9 +304,16 @@ def _lookup_until(generation_id, api_key, deadline):
         if record:
             return record
         pause = 2 ** attempt
-        if attempt + 1 < BILLING_ATTEMPTS and time.monotonic() + pause < deadline:
+        if attempt + 1 < attempts and time.monotonic() + pause < deadline:
             time.sleep(pause)
     return None
+
+
+def _lookup_all(generation_ids, api_key, deadline_s, attempts):
+    deadline = time.monotonic() + deadline_s
+    with concurrent.futures.ThreadPoolExecutor(max_workers=LOOKUP_WORKERS) as pool:
+        return list(pool.map(lambda i: _lookup_until(i, api_key, deadline, attempts),
+                             generation_ids))
 
 
 def billed_cost(generation_ids, api_key):
@@ -315,10 +325,7 @@ def billed_cost(generation_ids, api_key):
     """
     if not generation_ids or not api_key:
         return None
-    deadline = time.monotonic() + BILLING_DEADLINE_S
-    with concurrent.futures.ThreadPoolExecutor(max_workers=BILLING_WORKERS) as pool:
-        records = list(pool.map(lambda i: _lookup_until(i, api_key, deadline),
-                                generation_ids))
+    records = _lookup_all(generation_ids, api_key, BILLING_DEADLINE_S, BILLING_ATTEMPTS)
     total = 0.0
     for record in records:
         try:
@@ -330,8 +337,8 @@ def billed_cost(generation_ids, api_key):
 
 def attribute(path, api_key, max_lookups=MAX_LOOKUPS):
     ids = generation_ids(path)[-max_lookups:]
-    records = [record for record in (lookup(i, api_key) for i in ids) if record]
-    return summarize(records)
+    records = _lookup_all(ids, api_key, ATTRIBUTION_DEADLINE_S, ATTRIBUTION_ATTEMPTS)
+    return summarize([record for record in records if record])
 
 
 def main(argv=None):
