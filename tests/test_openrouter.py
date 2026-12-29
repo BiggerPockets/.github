@@ -68,6 +68,19 @@ class AttributeTest(unittest.TestCase):
             result = openrouter.attribute('run.jsonl', 'key')
         self.assertEqual(result['calls_by_provider'], {'Azure': 2})
 
+    def test_asks_for_every_generation_before_retrying_any_newest_first(self):
+        ids = [f'gen-{n}' for n in range(20)]
+        asked = []
+
+        def lookup(generation_id, key, timeout):
+            asked.append(generation_id)
+
+        with mock.patch.object(openrouter, 'generation_ids', return_value=ids), \
+                mock.patch.object(openrouter, 'LOOKUP_WORKERS', 1), \
+                mock.patch.object(openrouter, 'lookup', side_effect=lookup):
+            openrouter.attribute('run.jsonl', 'key')
+        self.assertEqual(asked[:20], ids[::-1])
+
     def test_reports_the_generations_that_did_resolve(self):
         records = {'gen-1': {'provider_name': 'Google'}, 'gen-2': None}
         with mock.patch.object(openrouter, 'lookup',

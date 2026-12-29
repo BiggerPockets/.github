@@ -294,26 +294,28 @@ def summarize(records):
     }
 
 
-def _lookup_until(generation_id, api_key, deadline, attempts):
-    """lookup(), retried with backoff while attempts and the deadline allow."""
-    for attempt in range(attempts):
-        remaining = deadline - time.monotonic()
-        if remaining <= 0:
-            return None
-        record = lookup(generation_id, api_key, timeout=min(15, remaining))
-        if record:
-            return record
-        pause = 2 ** attempt
-        if attempt + 1 < attempts and time.monotonic() + pause < deadline:
-            time.sleep(pause)
-    return None
+def _lookup_before(generation_id, api_key, deadline):
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        return None
+    return lookup(generation_id, api_key, timeout=min(15, remaining))
 
 
 def _lookup_all(generation_ids, api_key, deadline_s, attempts):
+    # Retry in rounds so every id is asked once before retries spend the deadline.
     deadline = time.monotonic() + deadline_s
+    records = {}
+    pending = list(reversed(generation_ids))
     with concurrent.futures.ThreadPoolExecutor(max_workers=LOOKUP_WORKERS) as pool:
-        return list(pool.map(lambda i: _lookup_until(i, api_key, deadline, attempts),
-                             generation_ids))
+        for attempt in range(attempts):
+            found = pool.map(lambda i: _lookup_before(i, api_key, deadline), pending)
+            records.update({i: record for i, record in zip(pending, found) if record})
+            pending = [i for i in pending if i not in records]
+            pause = 2 ** attempt
+            if not pending or attempt + 1 == attempts or time.monotonic() + pause >= deadline:
+                break
+            time.sleep(pause)
+    return [records.get(i) for i in generation_ids]
 
 
 def billed_cost(generation_ids, api_key):
