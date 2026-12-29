@@ -47,9 +47,47 @@ class BilledCostTest(unittest.TestCase):
         self.assertIsNone(openrouter.billed_cost([], 'key'))
         self.assertIsNone(openrouter.billed_cost(['gen-1'], ''))
 
+class AttributeTest(unittest.TestCase):
+    def setUp(self):
+        for target, name, kwargs in ((openrouter.time, 'sleep', {}),
+                                     (openrouter, 'generation_ids', {'return_value': ['gen-1', 'gen-2']})):
+            patcher = mock.patch.object(target, name, **kwargs)
+            patcher.start()
+            self.addCleanup(patcher.stop)
 
-if __name__ == '__main__':
-    unittest.main()
+    def test_retries_generations_whose_records_are_not_ready_yet(self):
+        pending = {'gen-1': 4, 'gen-2': 4}
+
+        def lookup(generation_id, key, timeout):
+            if pending[generation_id]:
+                pending[generation_id] -= 1
+                return None
+            return {'provider_name': 'Azure'}
+
+        with mock.patch.object(openrouter, 'lookup', side_effect=lookup):
+            result = openrouter.attribute('run.jsonl', 'key')
+        self.assertEqual(result['calls_by_provider'], {'Azure': 2})
+
+    def test_asks_for_every_generation_before_retrying_any_newest_first(self):
+        ids = [f'gen-{n}' for n in range(20)]
+        asked = []
+
+        def lookup(generation_id, key, timeout):
+            asked.append(generation_id)
+
+        with mock.patch.object(openrouter, 'generation_ids', return_value=ids), \
+                mock.patch.object(openrouter, 'LOOKUP_WORKERS', 1), \
+                mock.patch.object(openrouter, 'lookup', side_effect=lookup):
+            openrouter.attribute('run.jsonl', 'key')
+        self.assertEqual(asked[:20], ids[::-1])
+
+    def test_reports_the_generations_that_did_resolve(self):
+        records = {'gen-1': {'provider_name': 'Google'}, 'gen-2': None}
+        with mock.patch.object(openrouter, 'lookup',
+                               side_effect=lambda i, key, timeout: records[i]):
+            result = openrouter.attribute('run.jsonl', 'key')
+        self.assertEqual(result['calls_by_provider'], {'Google': 1})
+
 
 
 def _endpoint(name, prompt, completion, quantization=None):
@@ -93,3 +131,7 @@ class RoutingTest(unittest.TestCase):
             routing = openrouter.routing_for('some/model')
         self.assertNotIn('fp4', routing['quantizations'])
         self.assertIn('unknown', routing['quantizations'])
+
+
+if __name__ == '__main__':
+    unittest.main()

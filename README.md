@@ -223,7 +223,9 @@ own privacy setting is.
 records `responseId` on every completed assistant turn, and on OpenRouter that is the
 generation id, so the ids are already in `pi-output.jsonl` with no change to pi. Each
 resolves through `GET /api/v1/generation` to the serving endpoint and its real latency,
-generation time and billed cost. The review's Datadog span then carries:
+generation time and billed cost. A record can lag the response that produced it, so a
+missing one is retried, and the lookups run after the verdict is submitted so they never
+hold it up. The review's Datadog span then carries:
 
 - **`stage2_provider:<name>`** — the endpoint that served the most calls. Grouping span
   duration and status by this tag is what turns "this review was slow" into "this
