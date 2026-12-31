@@ -384,7 +384,9 @@ prompts/
   or `README.md` in one of its directories, or a section of the root `AGENTS.md`,
   `CLAUDE.md` or `README.md`. It reads the charter from the base branch, so a pull request
   cannot edit a charter to fit itself, and it reports any charter edit for a person to
-  decide. In practice it only catches misplaced code in a repository that keeps charters.
+  decide. Without a charter it judges from clear evidence in the namespace's own code, and
+  reports nothing when that is not enough. Expect it to catch little without a charter: in
+  local replays it flagged misplaced code only when one was on the base branch.
 - **Templates + shared blocks.** Each prompt references the shared rule blocks via
   `{{@prompts/_shared/<name>.md}}`, so the Stage 1 and Stage-2 prompts can never drift out of
   sync. Prompts resolve `{{PR}}`, `{{PROMPT_NAME}}`, `{{PROMPT_VERSION}}` too.
