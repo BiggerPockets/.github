@@ -53,6 +53,7 @@ Do not report:
   doing what it did.
 - A new capability for the audience the namespace already serves, even when it reads
   models from another domain. A billing namespace may show the projects an invoice covers.
+  This does not cover anything the charter lists as not belonging.
 - Shared plumbing moved out of a namespace to a neutral place.
 - A namespace whose purpose you could not establish from a charter or from clear evidence
   in its code. A catch-all (`Utils`, `Shared`, `Common`, `lib`) has no purpose to break.
