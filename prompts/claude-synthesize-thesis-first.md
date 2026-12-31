@@ -110,17 +110,20 @@ Synthesize a single review decision for pull request #{{PR}}.
 31. Check dependency changes per these rules, and treat a likely supply chain risk as
    blocking:
    {{@prompts/_shared/dependency-rules.md}}
-32. Validate which of Codex's findings are real (discard false positives), add any genuine
+32. Check whether code the diff adds belongs in the namespace it was added to, per these
+   rules, and treat each misplaced addition as blocking:
+   {{@prompts/_shared/namespace-charter-rules.md}}
+33. Validate which of Codex's findings are real (discard false positives), add any genuine
    issues Codex missed, and (when a ticket is available) judge genuine misses of the ticket's
    intent or clear scope creep — but give credit when the author went beyond the literal
    acceptance criteria in a sound way rather than flagging it as non-compliant.
-33. Decide ONE verdict. Be pragmatic: use "request_changes" only when there is at least one
+34. Decide ONE verdict. Be pragmatic: use "request_changes" only when there is at least one
    genuine, blocking issue (such as a bug, regression, privacy violation, half-finished task,
    placeholder, deferred work, a downstream workaround for a defect we own upstream, a
    spec that covers deleted behavior, a spec that can flake, a comment a reader does not need, a hand-written
    parser or renderer for a format a library already handles, a checked-in data file that has
    to be regenerated over time, a request whose record is deleted or reused instead of
-   kept, a URL built from a hardcoded host or a re-spelled route, a navigation that keeps the previous page's scroll position or goes to a wrong or unbuilt destination, member-facing error copy written outside the frontend, an access control kept outside the existing role system, a sitemap out of step with a change to which pages are indexed, request input used without checking its shape, range or presence, or a dependency change that looks like a supply chain risk); otherwise "approve". A useless spec is reported,
+   kept, a URL built from a hardcoded host or a re-spelled route, a navigation that keeps the previous page's scroll position or goes to a wrong or unbuilt destination, member-facing error copy written outside the frontend, an access control kept outside the existing role system, a sitemap out of step with a change to which pages are indexed, request input used without checking its shape, range or presence, a dependency change that looks like a supply chain risk, or code added to a namespace whose purpose it does not serve); otherwise "approve". A useless spec is reported,
    never blocking; a spec that covers deleted behavior is not a useless spec and blocks. A change that exceeds the AC without breaking the ticket's intent is a reason
    to approve, not to block.
 
