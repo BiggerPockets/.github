@@ -45,7 +45,8 @@ change inherits the confusion.
    person. Report as blocking a diff that widens a charter and also adds the code the
    charter excluded before, unless the ticket or an author-written pull request comment
    asks for the namespace's purpose to change. Quote the sentence. A reviewer cannot grant
-   this.
+   this. When it is granted, do not report under step 3 an addition the requested purpose
+   covers; still report the charter edit, as non-blocking.
 
 Do not report:
 - Code moved or renamed inside a namespace, or a change to a file already there that keeps
