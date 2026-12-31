@@ -348,7 +348,7 @@ prompts/
   first-pass-system.md                       # Stage 1 system prompt (not registry-versioned)
   claude-synthesize.md                       # Stage 2 control arm (template)
   claude-synthesize-thesis-first.md          # Stage 2 thesis-first arm (template)
-  _shared/{completeness,privacy,migration-data,perf,parsing,navigation,rename-compatibility,route-reachability,route-helper-url,interface-contract,spec-value,env-var,analytics-tracking,nullability-boundary,backfill-side-effect,access-control,indexability,request-param}-rules.md  # shared rule blocks
+  _shared/{completeness,privacy,migration-data,perf,parsing,navigation,rename-compatibility,route-reachability,route-helper-url,interface-contract,spec-value,env-var,analytics-tracking,nullability-boundary,backfill-side-effect,access-control,indexability,request-param,namespace-charter}-rules.md  # shared rule blocks
 ```
 
 - **The Stage 1 system prompt.** `prompts/first-pass-system.md` replaces pi's stock system
@@ -376,7 +376,15 @@ prompts/
   The categories are the review's own: one per rule the prompt enforces (`completeness`,
   `privacy`, `email`, `data`, `performance`, `parsing`, `navigation`, `compatibility`,
   `configuration`, `routing`, `interface`, `tests`, `analytics`), and `correctness`,
-  `security`, `intent` and `maintainability` for everything else.
+  `security`, `intent` and `maintainability` for everything else. `maintainability` also
+  covers two rules of its own: comments a reader does not need, and code added to a
+  namespace whose purpose it does not serve.
+- **Namespace charters.** The `namespace-charter` rule compares code a pull request adds to
+  a namespace with that namespace's charter: a file under `docs/charters/`, a `CHARTER.md`
+  or `README.md` in one of its directories, or a section of the root `AGENTS.md`,
+  `CLAUDE.md` or `README.md`. It reads the charter from the base branch, so a pull request
+  cannot edit a charter to fit itself, and it reports any charter edit for a person to
+  decide. In practice it only catches misplaced code in a repository that keeps charters.
 - **Templates + shared blocks.** Each prompt references the shared rule blocks via
   `{{@prompts/_shared/<name>.md}}`, so the Stage 1 and Stage-2 prompts can never drift out of
   sync. Prompts resolve `{{PR}}`, `{{PROMPT_NAME}}`, `{{PROMPT_VERSION}}` too.
